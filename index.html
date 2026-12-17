@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Wealth • Investment Platform</title>
+    <!-- Chart.js for interactive charts (guarded in JS so app works even if CDN is blocked) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <style>
+        /* ============================================================
+           SELF-CONTAINED INSTITUTIONAL-GRADE DESIGN SYSTEM (DARK/LIGHT)
+           ============================================================ */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f8fafc;
+            --bg-hover: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.12);
+            --btc-orange: #f7931a;
+            --btc-soft: rgba(247, 147, 26, 0.12);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.12);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --info: #3b82f6;
+            --info-soft: rgba(59, 130, 246, 0.12);
+            --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        html.dark {
+            --bg-body: #020617;
+            --bg-surface: #0f172a;
+            --bg-surface-alt: #1e293b;
+            --bg-hover: #1e293b;
+            --border-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: var(--font);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select {
+            font-family: inherit;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ============================================================
+           LOGIN SCREEN
+           ============================================================ */
+        #login-screen {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+        }
+
+        .login-hero {
+            background: radial-gradient(circle at top left, #064e3b 0%, #0f172a 48%, #020617 100%);
+            color: #ffffff;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .login-hero::after {
+            content: '';
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+            bottom: -140px;
+            right: -120px;
+            pointer-events: none;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+            flex-shrink: 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+        }
+
+        .login-hero h1 {
+            font-size: clamp(2rem, 3.2vw, 2.75rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+        }
+
+        .login-hero p {
+            color: #94a3b8;
+            font-size: 0.98rem;
+            max-width: 480px;
+            margin-bottom: 28px;
+        }
+
+        .hero-snapshot {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 18px;
+            padding: 22px;
+            max-width: 440px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-snapshot-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+        }
+
+        .hero-snapshot-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .login-panel {
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 24px;
+            position: relative;
+        }
+
+        .login-theme-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 36px 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-card h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .login-card .subtitle {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-bottom: 26px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .btn-btc {
+            background: linear-gradient(135deg, #f7931a, #e07b00);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(247, 147, 26, 0.28);
+        }
+
+        .btn-btc:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger-outline {
+            background: transparent;
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .btn-danger-outline:hover {
+            background: var(--danger-soft);
+        }
+
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 13px; font-size: 0.8rem; border-radius: 8px; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .login-footer {
+            margin-top: 20px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            text-align: center;
+            max-width: 380px;
+        }
+
+        /* ============================================================
+           DASHBOARD LAYOUT
+           ============================================================ */
+        #dashboard-app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 264px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            flex-shrink: 0;
+            z-index: 40;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-brand {
+            padding: 4px 10px 22px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 18px;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.16s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-profile {
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 12px;
+        }
+
+        .profile-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 12px;
+            padding: 6px 8px;
+            border-radius: 12px;
+            background: var(--bg-surface-alt);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            min-width: 0;
+        }
+
+        .profile-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-email {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .topbar-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .topbar-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .content {
+            padding: 26px 28px 48px;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           CARDS, GRIDS, BADGES
+           ============================================================ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+        }
+
+        .kpi-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-success { background: var(--accent-soft); color: var(--accent); }
+        .badge-warning { background: var(--warning-soft); color: var(--warning); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger); }
+        .badge-info { background: var(--info-soft); color: var(--info); }
+        .badge-btc { background: var(--btc-soft); color: var(--btc-orange); }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* ============================================================
+           TABLES
+           ============================================================ */
+        .table-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .table-controls .input {
+            max-width: 260px;
+            padding: 9px 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .text-right { text-align: right; }
+        .text-success { color: var(--accent); font-weight: 600; }
+        .text-danger { color: var(--danger); font-weight: 600; }
+
+        /* ============================================================
+           DEPOSIT & WITHDRAW SECTION
+           ============================================================ */
+        .dw-tabs {
+            display: inline-flex;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 22px;
+            gap: 4px;
+        }
+
+        .dw-tab-btn {
+            padding: 9px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            font-weight: 600;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .dw-tab-btn.active {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dw-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .qr-showcase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 26px 20px;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+        }
+
+        .qr-card {
+            position: relative;
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .qr-card img {
+            width: 220px;
+            height: 220px;
+            display: block;
+            border-radius: 6px;
+        }
+
+        .qr-btc-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            background: #f7931a;
+            color: #ffffff;
+            border: 4px solid #ffffff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            line-height: 1;
+        }
+
+        .address-box {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 11px 13px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.78rem;
+            word-break: break-all;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+        }
+
+        .network-warning {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--warning-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warning);
+            font-size: 0.78rem;
+            line-height: 1.45;
+            text-align: left;
+            width: 100%;
+        }
+
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-with-btn .input {
+            flex: 1;
+        }
+
+        .available-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+        }
+
+        .available-banner-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .available-banner-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* ============================================================
+           SETTINGS GRID
+           ============================================================ */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+        }
+
+        .setting-row:last-child { border-bottom: none; }
+
+        /* ============================================================
+           TOAST NOTIFICATION
+           ============================================================ */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            max-width: 340px;
+            animation: slideIn 0.22s ease;
+        }
+
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--info); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.6);
+            z-index: 35;
+        }
+
+        @media (max-width: 1080px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .dw-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 860px) {
+            #login-screen { grid-template-columns: 1fr; }
+            .login-hero { display: none; }
+            .settings-grid { grid-template-columns: 1fr; }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-backdrop.open { display: block; }
+            .mobile-menu-btn { display: inline-flex; }
+            .topbar { padding: 14px 18px; }
+            .content { padding: 18px 16px 40px; }
+        }
+
+        @media (max-width: 520px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .topbar-actions .hide-sm { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         LOGIN DASHBOARD (NO VALIDATION, NO PLACEHOLDERS, 1 PASSWORD)
+         ============================================================ -->
+    <div id="login-screen">
+        <div id="loginView" class="login-shell-inner" style="display:contents;">
+        <div class="login-hero">
+            <div class="brand">
+                <div class="brand-logo">A</div>
+                <span>Aether Wealth</span>
+            </div>
+
+            <div>
+                <div class="hero-badge">
+                    <span class="hero-dot"></span>
+                    2026 Annual Performance Audited
+                </div>
+                <h1>Precision capital management for modern investors.</h1>
+                <p>Track real-time asset allocation, analyze full-year 2026 transaction history, deposit Bitcoin directly, and monitor portfolio growth with institutional-grade clarity.</p>
+
+                <div class="hero-snapshot">
+                    <div class="hero-snapshot-top">
+                        <span>Portfolio Snapshot</span>
+                        <span class="badge badge-success">+13.64% YTD</span>
+                    </div>
+                    <div class="hero-snapshot-value">$10,000.00</div>
+                    <div style="font-size: 0.78rem; color: #94a3b8;">
+                        Reconciled across Equities, Fixed Income, Digital Assets &amp; Cash (FY 2026)
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size: 0.78rem; color: #64748b;">
+                © 2026 Aether Wealth Institutional LLC • Member SIPC
+            </div>
+        </div>
+
+        <div class="login-panel">
+            <button type="button" class="btn btn-secondary btn-sm login-theme-btn" id="login-theme-toggle">
+                ☀ Light
+            </button>
+
+            <div class="login-card">
+                <div class="brand" style="margin-bottom: 22px;">
+                    <div class="brand-logo">A</div>
+                    <span>Aether Wealth</span>
+                </div>
+
+                <h2>Sign in to your portfolio</h2>
+                <p class="subtitle">Access your 2026 investment dashboard and holdings.</p>
+
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input id="login-email" type="email" class="input" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" class="input" autocomplete="off">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                </form>
+
+                <div class="divider">or</div>
+
+                <button type="button" id="demo-login-btn" class="btn btn-secondary btn-full">
+                    One-Click Demo Login
+                </button>
+            </div>
+
+            <p class="login-footer">
+                Protected by institutional security protocols. Displays reconciled 2026 portfolio statement.
+            </p>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MAIN DASHBOARD APPLICATION
+         ============================================================ -->
+    <div id="dashboard-app" class="hidden">
+        <div id="dashboardView" class="dashboard-shell-inner" style="display:contents;">
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand">
+                    <div class="brand-logo">A</div>
+                    <span>Aether Wealth</span>
+                </div>
+            </div>
+
+            <nav class="nav-list">
+                <button class="nav-btn active" data-tab="overview">
+                    <span class="nav-icon">◈</span>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-btn" data-tab="holdings">
+                    <span class="nav-icon">◫</span>
+                    <span>Holdings</span>
+                </button>
+                <button class="nav-btn" data-tab="transactions">
+                    <span class="nav-icon">⇄</span>
+                    <span>Transactions (2026)</span>
+                </button>
+                <button class="nav-btn" data-tab="deposit-withdraw">
+                    <span class="nav-icon">₿</span>
+                    <span>Deposit &amp; Withdraw</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-profile">
+                <div class="profile-row">
+                    <div class="avatar">JM</div>
+                    <div class="profile-info">
+                        <div class="profile-name">John Machiel</div>
+                        <div class="profile-email">johnmachiel@hotma1l.com</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <span class="badge badge-success" style="width: 100%; justify-content: center;">● Full Access Account</span>
+                </div>
+                <button type="button" id="signout-btn" class="btn btn-danger-outline btn-sm btn-full">
+                    Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                    <div>
+                        <div class="topbar-title" id="page-title">Portfolio Overview</div>
+                        <div class="topbar-subtitle">FY 2026 Reconciled Statement • As of Dec 31, 2026</div>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-btc btn-sm" id="quick-deposit-btn">
+                        ₿ Deposit
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="quick-withdraw-btn">
+                        Withdraw
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-btn">
+                        ☀ Light
+                    </button>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- ========================================== -->
+                <!-- TAB 1: OVERVIEW                            -->
+                <!-- ========================================== -->
+                <section id="tab-overview" class="tab-panel">
+                    <div class="kpi-grid">
+                        <div class="card">
+                            <div class="kpi-label">
+                                <span>Total Portfolio Value</span>
+                                <span class="badge badge-success">NAV</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-total-value">$10,000.00</div>
+                            <div class="kpi-sub">Invested $9,000.00 + Cash <span id="kpi-cash-inline">$1,000.00</span></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="kpi-label">
+                                <span>Total Invested Capital</span>
+                                <span class="badge badge-info">FY 2026</span>
+                            </div>
+                            <div class="kpi-value">$8,800.00</div>
+                            <div class="kpi-sub">3 Deposits across FY 2026</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="kpi-label">
+                                <span>Total Return (2026)</span>
+                                <span class="badge badge-success">+13.64%</span>
+                            </div>
+                            <div class="kpi-value text-success">+$1,200.00</div>
+                            <div class="kpi-sub">Includes $185.00 in dividends</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="kpi-label">
+                                <span>Available Cash Balance</span>
+                                <span class="badge badge-warning">4.5% APY</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-cash-balance">$1,000.00</div>
+                            <div class="kpi-sub">Ready for trading or withdrawal</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Portfolio Growth (Jan 2024 – Dec 2026)</div>
+                                    <div class="card-subtitle">36-month historical trajectory ending at $10,000.00</div>
+                                </div>
+                                <span class="badge badge-success">3Y View</span>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Asset Allocation</div>
+                                    <div class="card-subtitle">Current portfolio distribution ($10,000.00)</div>
+                                </div>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="allocationChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Recent 2026 Activity</div>
+                                <div class="card-subtitle">Latest reconciled ledger entries</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="view-all-tx-btn">View All</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Asset / Description</th>
+                                        <th>Type</th>
+                                        <th class="text-right">Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-tx-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: HOLDINGS                            -->
+                <!-- ========================================== -->
+                <section id="tab-holdings" class="tab-panel hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Portfolio Holdings</div>
+                                <div class="card-subtitle">Market value reconciled to $9,000.00 invested + $1,000.00 cash reserve</div>
+                            </div>
+                            <span class="badge badge-success">Total: $10,000.00</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ticker</th>
+                                        <th>Asset Name</th>
+                                        <th>Category</th>
+                                        <th class="text-right">Shares / Units</th>
+                                        <th class="text-right">Price</th>
+                                        <th class="text-right">Market Value</th>
+                                        <th class="text-right">Allocation</th>
+                                        <th class="text-right">2026 Return</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="holdings-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: TRANSACTIONS (2026)                 -->
+                <!-- ========================================== -->
+                <section id="tab-transactions" class="tab-panel hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">2026 Transaction History</div>
+                                <div class="card-subtitle">Full ledger of deposits, buys, sells, dividends, and withdrawals</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">
+                                ↓ Export CSV
+                            </button>
+                        </div>
+
+                        <div class="table-controls">
+                            <input type="text" id="tx-search" class="input" placeholder="Search asset or ticker...">
+                            <select id="tx-filter" class="input" style="max-width: 190px;">
+                                <option value="All">All Types</option>
+                                <option value="Deposit">Deposit</option>
+                                <option value="Buy">Buy</option>
+                                <option value="Sell">Sell</option>
+                                <option value="Dividend">Dividend</option>
+                                <option value="Withdrawal">Withdrawal</option>
+                            </select>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Asset / Description</th>
+                                        <th>Type</th>
+                                        <th class="text-right">Shares</th>
+                                        <th class="text-right">Price</th>
+                                        <th class="text-right">Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tx-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 4: DEPOSIT & WITHDRAW                  -->
+                <!-- ========================================== -->
+                <section id="tab-deposit-withdraw" class="tab-panel hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Deposit &amp; Withdraw Funds</div>
+                                <div class="card-subtitle">Fund your account with Bitcoin (BTC) or request a withdrawal</div>
+                            </div>
+                            <span class="badge badge-btc">BTC SegWit / Bech32</span>
+                        </div>
+
+                        <div class="dw-tabs">
+                            <button type="button" class="dw-tab-btn active" data-dw="deposit">Deposit (BTC)</button>
+                            <button type="button" class="dw-tab-btn" data-dw="withdraw">Withdraw</button>
+                        </div>
+
+                        <!-- DEPOSIT (BTC) PANEL -->
+                        <div id="dw-panel-deposit" class="dw-grid">
+                            <div class="qr-showcase">
+                                <div class="qr-card">
+                                    <img
+                                        src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=bc1q7fug62m6xn7d8k996wq94yc03qktytf7evu3mc"
+                                        alt="Bitcoin Deposit QR Code"
+                                        onerror="this.alt='QR Code: bc1q7fug62m6xn7d8k996wq94yc03qktytf7evu3mc';"
+                                    >
+                                    <div class="qr-btc-overlay">₿</div>
+                                </div>
+
+                                <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600;">
+                                    Bitcoin (SegWit / Bech32) Deposit Address
+                                </div>
+                                <div class="address-box" id="btc-address-text">bc1q7fug62m6xn7d8k996wq94yc03qktytf7evu3mc</div>
+
+                                <button type="button" class="btn btn-btc btn-full" id="copy-btc-btn">
+                                    Copy Address
+                                </button>
+
+                                <div class="network-warning">
+                                    <strong>Network Notice:</strong> Only send Bitcoin (BTC) to this address. Sending other assets may result in permanent loss.
+                                </div>
+                            </div>
+
+                            <div class="card" style="background: var(--bg-surface-alt); box-shadow: none;">
+                                <div class="card-title" style="margin-bottom: 6px;">Notify Deposit Sent</div>
+                                <div class="card-subtitle" style="margin-bottom: 20px;">
+                                    After transferring BTC to the address on the left, submit the details below to record a pending deposit in your 2026 ledger.
+                                </div>
+
+                                <form id="deposit-form">
+                                    <div class="form-group">
+                                        <label for="deposit-amount">Deposit Amount (USD)</label>
+                                        <input type="number" id="deposit-amount" class="input" min="1" step="0.01" placeholder="e.g. 500.00" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="deposit-txid">Transaction Hash / TXID (Optional)</label>
+                                        <input type="text" id="deposit-txid" class="input" placeholder="Paste blockchain TXID">
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-full">
+                                        Confirm Deposit Sent
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- WITHDRAW PANEL -->
+                        <div id="dw-panel-withdraw" class="dw-grid hidden">
+                            <div class="card" style="background: var(--bg-surface-alt); box-shadow: none;">
+                                <div class="available-banner">
+                                    <div>
+                                        <div class="available-banner-label">Available Cash Balance</div>
+                                        <div class="available-banner-value" id="withdraw-available">$1,000.00</div>
+                                    </div>
+                                    <span class="badge badge-success">Instant Request</span>
+                                </div>
+
+                                <form id="withdraw-form">
+                                    <div class="form-group">
+                                        <label for="withdraw-method">Withdrawal Method</label>
+                                        <select id="withdraw-method" class="input">
+                                            <option value="Bitcoin (BTC) Wallet">Bitcoin (BTC) Wallet</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="withdraw-destination" id="withdraw-dest-label">Destination BTC Wallet Address</label>
+                                        <input type="text" id="withdraw-destination" class="input" placeholder="Enter destination BTC wallet address" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="withdraw-amount">Withdrawal Amount (USD)</label>
+                                        <div class="input-with-btn">
+                                            <input type="number" id="withdraw-amount" class="input" min="0.01" step="0.01" placeholder="0.00" required>
+                                            <button type="button" class="btn btn-secondary" id="withdraw-max-btn">Max</button>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-full">
+                                        Request Withdrawal
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="card" style="background: var(--bg-surface-alt); box-shadow: none;">
+                                <div class="card-title" style="margin-bottom: 12px;">Withdrawal Summary &amp; Processing</div>
+                                <div class="setting-row">
+                                    <span style="color: var(--text-muted);">Account Holder</span>
+                                    <span style="font-weight: 600;">John Machiel</span>
+                                </div>
+                                <div class="setting-row">
+                                    <span style="color: var(--text-muted);">Verification Tier</span>
+                                    <span class="badge badge-success">Full Access</span>
+                                </div>
+                                <div class="setting-row">
+                                    <span style="color: var(--text-muted);">Network Fee (BTC)</span>
+                                    <span style="font-weight: 600;">$0.00 (Waived)</span>
+                                </div>
+                                <div class="setting-row">
+                                    <span style="color: var(--text-muted);">Estimated Arrival</span>
+                                    <span style="font-weight: 600;">10–30 mins (BTC)</span>
+                                </div>
+                                <div class="network-warning" style="background: var(--info-soft); border-color: rgba(59, 130, 246, 0.35); color: var(--info);">
+                                    <strong>Note:</strong> Submitted withdrawals are immediately deducted from your available cash balance and logged as <em>Pending</em> in your 2026 Transaction History.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 5: SETTINGS                            -->
+                <!-- ========================================== -->
+                <section id="tab-settings" class="tab-panel hidden">
+                    <div class="settings-grid">
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom: 14px;">Account Profile</div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Full Name</span>
+                                <span style="font-weight: 600;">John Machiel</span>
+                            </div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Email Address</span>
+                                <span style="font-weight: 600;">johnmachiel@hotma1l.com</span>
+                            </div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Access Level</span>
+                                <span class="badge badge-success">Full Access</span>
+                            </div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Base Currency</span>
+                                <span style="font-weight: 600;">USD ($)</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom: 14px;">Security &amp; Audit</div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Two-Factor Auth</span>
+                                <span class="badge badge-success">Enabled</span>
+                            </div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">Reporting Year</span>
+                                <span style="font-weight: 600;">FY 2026</span>
+                            </div>
+                            <div class="setting-row">
+                                <span style="color: var(--text-muted);">BTC Deposit Network</span>
+                                <span style="font-weight: 600;">SegWit (Bech32)</span>
+                            </div>
+                            <div style="margin-top: 14px; font-size: 0.78rem; color: var(--text-muted);">
+                                Audit Reference: Portfolio reconciled strictly to $10,000.00 NAV ($9,000.00 invested assets + $1,000.00 cash balance) for FY 2026.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // ============================================================
+        // LOGIN / LOGOUT (NO VALIDATIONS & RESILIENT FALLBACKS)
+        // ============================================================
+        function forceDashboardView() {
+            const loginScreen = document.getElementById('login-screen');
+            const loginView = document.getElementById('loginView');
+            const dashboardApp = document.getElementById('dashboard-app');
+            const dashboardView = document.getElementById('dashboardView');
+
+            if (loginScreen) {
+                loginScreen.classList.add('hidden');
+                loginScreen.style.display = 'none';
+            }
+            if (loginView) {
+                loginView.classList.add('hidden');
+                loginView.style.display = 'none';
+            }
+            if (dashboardApp) {
+                dashboardApp.classList.remove('hidden');
+                dashboardApp.style.display = 'flex';
+            }
+            if (dashboardView) {
+                dashboardView.classList.remove('hidden');
+                dashboardView.style.display = 'contents';
+            }
+        }
+
+        function forceLoginView() {
+            const loginScreen = document.getElementById('login-screen');
+            const loginView = document.getElementById('loginView');
+            const dashboardApp = document.getElementById('dashboard-app');
+            const dashboardView = document.getElementById('dashboardView');
+
+            if (dashboardApp) {
+                dashboardApp.classList.add('hidden');
+                dashboardApp.style.display = 'none';
+            }
+            if (dashboardView) {
+                dashboardView.classList.add('hidden');
+                dashboardView.style.display = 'none';
+            }
+            if (loginScreen) {
+                loginScreen.classList.remove('hidden');
+                loginScreen.style.display = '';
+            }
+            if (loginView) {
+                loginView.classList.remove('hidden');
+                loginView.style.display = 'contents';
+            }
+        }
+
+        function enterDashboard() {
+            forceDashboardView();
+
+            try {
+                if (typeof renderHoldings === 'function') renderHoldings();
+                if (typeof renderRecentTx === 'function') renderRecentTx();
+                if (typeof renderTransactions === 'function') renderTransactions();
+                if (typeof renderCharts === 'function') {
+                    setTimeout(() => {
+                        try { renderCharts(); } catch (_) {}
+                    }, 80);
+                }
+                if (typeof showToast === 'function') {
+                    showToast('Welcome back, John Machiel (Full Access).', 'success');
+                }
+            } catch (err) {
+                console.warn('Dashboard post-login render warning:', err);
+            }
+        }
+
+        window.enterDashboard = enterDashboard;
+        window.forceDashboardView = forceDashboardView;
+        window.forceLoginView = forceLoginView;
+
+        function bindLoginEvents() {
+            const loginForm = document.getElementById('login-form');
+            const demoBtn = document.getElementById('demo-login-btn');
+            const signOutBtn = document.getElementById('signout-btn');
+
+            if (loginForm && !loginForm.dataset.bound) {
+                loginForm.dataset.bound = 'true';
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    enterDashboard();
+                });
+            }
+
+            if (demoBtn && !demoBtn.dataset.bound) {
+                demoBtn.dataset.bound = 'true';
+                demoBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    enterDashboard();
+                });
+            }
+
+            if (signOutBtn && !signOutBtn.dataset.bound) {
+                signOutBtn.dataset.bound = 'true';
+                signOutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    forceLoginView();
+                    try {
+                        if (typeof showToast === 'function') showToast('Signed out safely.', 'info');
+                    } catch (_) {}
+                });
+            }
+        }
+
+        bindLoginEvents();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindLoginEvents);
+        }
+
+        // Document-level delegation fallback in case a button/submit occurs before or after script errors
+        document.addEventListener('submit', (e) => {
+            if (e.target && e.target.id === 'login-form') {
+                e.preventDefault();
+                enterDashboard();
+            }
+        }, true);
+
+        document.addEventListener('click', (e) => {
+            const target = e.target && e.target.closest ? e.target.closest('#demo-login-btn, #login-form button[type="submit"], #signout-btn') : null;
+            if (!target) return;
+            if (target.id === 'signout-btn') {
+                e.preventDefault();
+                forceLoginView();
+            } else {
+                e.preventDefault();
+                enterDashboard();
+            }
+        }, true);
+            document.getElementById('sidebar-backdrop').classList.remove('open');
+        }
+
+        function switchDwTab(mode) {
+            document.querySelectorAll('.dw-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.dw === mode);
+            });
+            document.getElementById('dw-panel-deposit').classList.toggle('hidden', mode !== 'deposit');
+            document.getElementById('dw-panel-withdraw').classList.toggle('hidden', mode !== 'withdraw');
+        }
+
+        // ============================================================
+        // RENDER TABLES
+        // ============================================================
+        function statusBadge(status) {
+            if (status === 'Pending') return '<span class="badge badge-warning">Pending</span>';
+            return '<span class="badge badge-success">Completed</span>';
+        }
+
+        function typeBadge(type) {
+            if (type === 'Deposit' || type === 'Dividend') return `<span class="badge badge-success">${type}</span>`;
+            if (type === 'Withdrawal') return `<span class="badge badge-danger">${type}</span>`;
+            if (type === 'Sell') return `<span class="badge badge-warning">${type}</span>`;
+            return `<span class="badge badge-info">${type}</span>`;
+        }
+
+        function renderRecentTx() {
+            const tbody = document.getElementById('recent-tx-body');
+            tbody.innerHTML = TRANSACTIONS.slice(0, 6).map(tx => {
+                const sign = tx.amount >= 0 ? '+' : '-';
+                const cls = tx.amount >= 0 ? 'text-success' : 'text-danger';
+                return `
+                    <tr>
+                        <td>${tx.date}</td>
+                        <td style="font-weight: 500;">${tx.asset}</td>
+                        <td>${typeBadge(tx.type)}</td>
+                        <td class="text-right ${cls}">${sign}${formatUSD(tx.amount)}</td>
+                        <td>${statusBadge(tx.status)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderHoldings() {
+            const total = investedHoldingsTotal + cashBalance;
+            const tbody = document.getElementById('holdings-body');
+            tbody.innerHTML = HOLDINGS.map(h => {
+                const alloc = total > 0 ? ((h.value / total) * 100).toFixed(1) : '0.0';
+                return `
+                    <tr>
+                        <td style="font-weight: 700;">${h.ticker}</td>
+                        <td>${h.name}</td>
+                        <td><span class="badge badge-info">${h.category}</span></td>
+                        <td class="text-right">${h.shares.toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>
+                        <td class="text-right">${formatUSD(h.price)}</td>
+                        <td class="text-right" style="font-weight: 700;">${formatUSD(h.value)}</td>
+                        <td class="text-right">${alloc}%</td>
+                        <td class="text-right text-success">${h.returnPct}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTransactions() {
+            const q = (document.getElementById('tx-search').value || '').toLowerCase();
+            const filter = document.getElementById('tx-filter').value;
+            const tbody = document.getElementById('tx-body');
+
+            const rows = TRANSACTIONS.filter(tx => {
+                const matchText = tx.asset.toLowerCase().includes(q) || tx.ticker.toLowerCase().includes(q) || tx.date.includes(q);
+                const matchType = filter === 'All' || tx.type === filter;
+                return matchText && matchType;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-muted); padding: 28px;">No matching transactions found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(tx => {
+                const sign = tx.amount >= 0 ? '+' : '-';
+                const cls = tx.amount >= 0 ? 'text-success' : 'text-danger';
+                return `
+                    <tr>
+                        <td>${tx.date}</td>
+                        <td style="font-weight: 500;">${tx.asset}</td>
+                        <td>${typeBadge(tx.type)}</td>
+                        <td class="text-right">${tx.shares}</td>
+                        <td class="text-right">${tx.price}</td>
+                        <td class="text-right ${cls}">${sign}${formatUSD(tx.amount)}</td>
+                        <td>${statusBadge(tx.status)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // CHARTS (GUARDED FOR SANDBOXES / BLOCKED CDNS)
+        // ============================================================
+        function renderCharts() {
+            if (typeof Chart === 'undefined') {
+                return;
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#475569';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+
+            const gCtx = document.getElementById('growthChart');
+            if (gCtx) {
+                if (growthChartInstance) growthChartInstance.destroy();
+                growthChartInstance = new Chart(gCtx, {
+                    type: 'line',
+                    data: {
+                        labels: GROWTH_LABELS,
+                        datasets: [{
+                            label: 'Portfolio Value ($)',
+                            data: GROWTH_VALUES,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#10b981'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ' ' + formatUSD(ctx.parsed.y)
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: textColor, maxTicksLimit: 9, font: { size: 11 } },
+                                grid: { display: false }
+                            },
+                            y: {
+                                ticks: {
+                                    color: textColor,
+                                    font: { size: 11 },
+                                    callback: (val) => '$' + val.toLocaleString()
+                                },
+                                grid: { color: gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const aCtx = document.getElementById('allocationChart');
+            if (aCtx) {
+                if (allocationChartInstance) allocationChartInstance.destroy();
+                allocationChartInstance = new Chart(aCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['VOO (S&P 500)', 'AAPL (Apple)', 'BND (Bonds)', 'BTC (Bitcoin)', 'Cash (USD)'],
+                        datasets: [{
+                            data: [3510, 2190, 1800, 1500, cashBalance],
+                            backgroundColor: ['#10b981', '#3b82f6', '#8b5cf6', '#f7931a', '#64748b'],
+                            borderWidth: 0,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: textColor, boxWidth: 12, padding: 14, font: { size: 11 } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` ${ctx.label}: ${formatUSD(ctx.parsed)}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ============================================================
+        // CSV EXPORT
+        // ============================================================
+        function exportCSV() {
+            const headers = ['Date', 'Asset', 'Ticker', 'Type', 'Shares', 'Price', 'Amount (USD)', 'Status'];
+            const lines = TRANSACTIONS.map(tx => [
+                tx.date,
+                `"${tx.asset.replace(/"/g, '""')}"`,
+                tx.ticker,
+                tx.type,
+                `"${tx.shares}"`,
+                `"${tx.price}"`,
+                tx.amount.toFixed(2),
+                tx.status
+            ].join(','));
+
+            const csv = [headers.join(','), ...lines].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'AetherWealth_2026_Transactions.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('2026 Transaction CSV downloaded.', 'success');
+        }
+
+        // ============================================================
+        // LOGIN / LOGOUT (NO VALIDATIONS)
+        // ============================================================
+        function enterDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-app').classList.remove('hidden');
+            renderHoldings();
+            renderRecentTx();
+            renderTransactions();
+            setTimeout(renderCharts, 80);
+            showToast('Welcome back, John Machiel (Full Access).', 'success');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            enterDashboard();
+        });
+
+        document.getElementById('demo-login-btn').addEventListener('click', () => {
+            enterDashboard();
+        });
+
+        document.getElementById('signout-btn').addEventListener('click', () => {
+            document.getElementById('dashboard-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('Signed out safely.', 'info');
+        });
+
+        // ============================================================
+        // DEPOSIT & WITHDRAW INTERACTIONS
+        // ============================================================
+        document.getElementById('copy-btc-btn').addEventListener('click', () => {
+            const temp = document.createElement('textarea');
+            temp.value = BTC_ADDRESS;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Bitcoin deposit address copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Address ready: ' + BTC_ADDRESS, 'info');
+            }
+            document.body.removeChild(temp);
+        });
+
+        document.getElementById('deposit-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            const txid = (document.getElementById('deposit-txid').value || '').trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Please enter a valid deposit amount.', 'error');
+                return;
+            }
+
+            const today = '2026-12-17';
+            const desc = txid
+                ? `BTC Deposit (TXID: ${txid.slice(0, 12)}...)`
+                : 'BTC Deposit (Pending Confirmation)';
+
+            TRANSACTIONS.unshift({
+                date: today,
+                asset: desc,
+                ticker: 'BTC',
+                type: 'Deposit',
+                shares: '—',
+                price: '—',
+                amount: amount,
+                status: 'Pending'
+            });
+
+            document.getElementById('deposit-form').reset();
+            renderRecentTx();
+            renderTransactions();
+            showToast(`Pending BTC deposit of ${formatUSD(amount)} added to 2026 ledger.`, 'success');
+        });
+
+        document.getElementById('withdraw-method').addEventListener('change', (e) => {
+            const label = document.getElementById('withdraw-dest-label');
+            const input = document.getElementById('withdraw-destination');
+            if (label) label.textContent = 'Destination BTC Wallet Address';
+            if (input) input.placeholder = 'Enter destination BTC wallet address';
+        });
+
+        document.getElementById('withdraw-max-btn').addEventListener('click', () => {
+            document.getElementById('withdraw-amount').value = cashBalance.toFixed(2);
+        });
+
+        document.getElementById('withdraw-form').addEventListener('submit', (e) => {
+// ... existing code ... -->
